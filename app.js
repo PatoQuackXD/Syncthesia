@@ -1290,6 +1290,18 @@ $("av-play").onclick = () => {
   pl.tentou = false; tocarAgora();
 };
 
+// Ao SAIR do app (trocar de app, bloquear a tela, trocar de aba, fechar), nenhuma prévia continua tocando.
+// Não usa pararPlayerAv(): aquele também cancela o carregamento do link, e a pessoa voltaria a um botão travado.
+function silenciarPrevias() {
+  pararPrevia();                                                            // prévias das faixas (busca de música e de álbum)
+  if (pl.audio) {                                                           // player da tela da avaliação
+    pl.audio.pause(); clearInterval(pl.timer); pl.audio = null;
+    $("av-play").textContent = "▶"; $("av-prog").style.width = "0"; $("av-tempo").textContent = "0:00 / 0:30";
+  }
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) silenciarPrevias(); });
+addEventListener("pagehide", silenciarPrevias);
+
 // ---- abrir e fechar ----
 function abrirAvaliacao(av, preservarOrigem) {
   if (!preservarOrigem) origemAv = capturarTela();
